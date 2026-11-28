@@ -19,9 +19,6 @@ add_library(warehouse_core
 )
 target_include_directories(warehouse_core PUBLIC ${CORE_SOURCE_DIR}/include)
 
-# The shared core is the same aim_oop_core library used by the local build.
-add_library(aim_oop_core ALIAS warehouse_core)
-
 add_executable(simulator src/simulator_node.cpp)
 target_link_libraries(simulator warehouse_core)
 ament_target_dependencies(simulator rclcpp std_msgs)
