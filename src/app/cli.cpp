@@ -1,27 +1,49 @@
 #include "app/cli.hpp"
 
+#include <cctype>
 #include <iostream>
-#include <string>
 #include <stdexcept>
+#include <string>
 
 namespace app {
 namespace {
 
+bool is_space(unsigned char ch) { return std::isspace(ch) != 0; }
+
+bool has_surrounding_whitespace(const std::string& value) {
+    return !value.empty() &&
+           (is_space(static_cast<unsigned char>(value.front())) ||
+            is_space(static_cast<unsigned char>(value.back())));
+}
+
+std::string trim(const std::string& value) {
+    std::size_t begin = 0;
+    std::size_t end = value.size();
+    while (begin < end && is_space(static_cast<unsigned char>(value[begin]))) {
+        ++begin;
+    }
+    while (end > begin && is_space(static_cast<unsigned char>(value[end - 1]))) {
+        --end;
+    }
+    return value.substr(begin, end - begin);
+}
+
 }  // namespace
 
 std::string normalize_sku(const std::string& sku) {
-    (void)sku;
-    throw std::runtime_error("TODO: implement normalize_sku");
+    std::string result = trim(sku);
+    for (char& ch : result) {
+        ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+    }
+    return result;
 }
 
 bool valid_station_id(const std::string& station_id) {
-    (void)station_id;
-    throw std::runtime_error("TODO: implement valid_station_id");
+    return !station_id.empty() && !has_surrounding_whitespace(station_id);
 }
 
 bool valid_order_id(const std::string& order_id) {
-    (void)order_id;
-    throw std::runtime_error("TODO: implement valid_order_id");
+    return !order_id.empty() && !has_surrounding_whitespace(order_id);
 }
 
 int run() {

@@ -1,7 +1,5 @@
 #include "dispatch/policy.hpp"
 
-#include <stdexcept>
-
 namespace dispatch {
 namespace {
 
@@ -24,28 +22,44 @@ public:
 }  // namespace
 
 std::unique_ptr<DispatchPolicy> make_policy(const std::string& name) {
-    (void)name;
-    throw std::runtime_error("TODO: implement make_policy");
+    if (name == "priority") {
+        return std::make_unique<PriorityPolicy>();
+    }
+    if (name == "stock") {
+        return std::make_unique<StockPolicy>();
+    }
+    // 未知策略交由 Scheduler 构造函数的空指针校验报错。
+    return nullptr;
 }
 
 std::string PriorityPolicy::name() const { return "priority"; }
 
 std::optional<std::string> PriorityPolicy::select(
-    const warehouse::Order& order,
+    const warehouse::Order&,
     const std::vector<warehouse::PickStation>& candidates) const {
-    (void)order;
-    (void)candidates;
-    throw std::runtime_error("TODO: implement PriorityPolicy");
+    if (candidates.empty()) {
+        return std::nullopt;
+    }
+    // 候选列表已按站点 ID 字典序升序，首项即最小 ID。
+    return candidates.front().id;
 }
 
 std::string StockPolicy::name() const { return "stock"; }
 
 std::optional<std::string> StockPolicy::select(
-    const warehouse::Order& order,
+    const warehouse::Order&,
     const std::vector<warehouse::PickStation>& candidates) const {
-    (void)order;
-    (void)candidates;
-    throw std::runtime_error("TODO: implement StockPolicy");
+    if (candidates.empty()) {
+        return std::nullopt;
+    }
+    const warehouse::PickStation* best = &candidates.front();
+    for (const auto& candidate : candidates) {
+        // 仅在严格更大时替换，保持平局时字典序更小的站点胜出。
+        if (candidate.stock > best->stock) {
+            best = &candidate;
+        }
+    }
+    return best->id;
 }
 
 }  // namespace dispatch
